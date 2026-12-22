@@ -1,0 +1,14 @@
+label start
+bg classroom-day
+music calm
+show yuki smile
+yuki: This is the first line of your story.
+choice
+  Look outside -> roof
+  Start again -> start
+
+label roof
+bg rooftop-sunset
+weather petals
+yuki (happy): Much better.
+end
