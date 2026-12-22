@@ -4,7 +4,7 @@ const ready = async (page) => { await page.waitForFunction(() => globalThis.kaze
 export const runs = {
   /** Waits for fruit to grow, picks at every tree, and lets the truck collect after three minutes. */
   async orchard({ page, base, shot, expect }) {
-    await page.goto(`${base}games/orchard/`); await ready(page);
+    await page.goto(`${base}`); await ready(page);
     const early = await page.evaluate(() => { const s = kaze.scene, f = s.fruits.find((f) => f.stage === 'growing'); s.pick(f); kaze.advance(0.1, false); return { stage: f.stage, busy: s.jobs.some((j) => j.fruit) }; });
     expect(early.stage === 'growing' && !early.busy, 'an arm took fruit that had not grown');
     // Real input: click a ripe fruit, then choose a tree from the row of buttons.
@@ -21,19 +21,5 @@ export const runs = {
     const second = await page.evaluate(() => { const s = kaze.scene, t = s.time, e = s.eta; while (s.phase !== 'loading' && s.time - t < 200) kaze.advance(0.2, false); return s.time - t - e; }); expect(Math.abs(second) < 1, 'the second truck was not on time');
     await page.reload(); await ready(page); expect(await page.evaluate((c) => kaze.scene.coins >= c, after.coins), 'coins were not kept after reloading');
     return `truck on time at ${before.clock.toFixed(0)} s, took ${after.shipped} fruit of 5 kinds for ${after.coins} coins`;
-  },
-  /** Builds a tiny VRM and GLB in memory, then loads them through the engine. */
-  async vrm({ page, base, shot, expect }) {
-    await page.goto(`${base}scripts/vrm-check.html`); await page.waitForFunction(() => globalThis.result || globalThis.failure); const r = await page.evaluate(() => ({ result: globalThis.result, failure: globalThis.failure }));
-    await page.waitForTimeout(500); await shot('1'); expect(!r.failure, r.failure); expect(r.result.hand1 > r.result.head1, `raised hand should be above the head: ${JSON.stringify(r.result)}`); expect(r.result.clip, 'the GLB clip did not move the model'); expect(r.result.outlined, 'the GLB got no outlines'); return 'avatar plays engine motions; GLB clip plays';
-  },
-  async templates({ page, base, shot, expect }) {
-    const { readdirSync, readFileSync } = await import('node:fs'), dir = new URL('../templates/', import.meta.url);
-    for (const kind of readdirSync(dir)) {
-      await page.route('**/__template', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body><script type="module" src="/templates/${kind}/main.ts"></script>` }));
-      expect(readFileSync(new URL(`${kind}/main.ts`, dir), 'utf8').includes('__ID__'), `${kind} has no __ID__`);
-      await page.goto(`${base}__template`); await ready(page); await page.evaluate(() => { kaze.input.virtual('right', true); kaze.input.virtual('jump', true); kaze.advance(0.4); }); await page.waitForTimeout(600); await shot(kind); await page.unroute('**/__template');
-    }
-    return '3d, 2d and novel start';
   },
 };

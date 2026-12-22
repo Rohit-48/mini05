@@ -2,31 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Kaze Engine</title>
-<style>
-body{margin:0;min-height:100vh;background:#17132b;color:#f4f0ff;font-family:"Hiragino Sans","Yu Gothic UI","Segoe UI",system-ui,sans-serif}
-header{padding:9vh 7vw 34px}h1{margin:0;font-size:clamp(40px,8vw,92px);font-weight:900;font-style:italic;line-height:1}h1 span{color:#ff5d8f}
-header p{margin:14px 0 0;color:#bdb4dc;font-size:17px}code{background:#2a2450;padding:2px 8px;border-radius:4px}
-main{display:grid;gap:14px;padding:0 7vw 9vh}
-a{display:grid;grid-template-columns:minmax(200px,1fr) 2fr auto;gap:24px;align-items:center;padding:26px 30px;color:inherit;text-decoration:none;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 38%,#211b3f),#211b3f 65%);border-left:10px solid var(--c);transition:translate .15s}
-a:hover,a:focus-visible{translate:12px 0;outline:2px solid var(--c)}
-h2{margin:0;font-size:27px;font-style:italic;font-weight:900}a p{margin:0;line-height:1.55;color:#ded7f5}small{color:#bdb4dc;font-size:14px}
-@media(max-width:720px){a{grid-template-columns:1fr;gap:8px}}
-</style>
+<title>Peach Day</title>
 </head>
-<body>
-<header><h1>KAZE <span>ENGINE</span></h1><p>Start your own with <code>npm run new my-game</code></p></header>
-<main id="games"></main>
-<script type="module">
-const games = import.meta.glob('./games/*/game.json', { eager: true, import: 'default' });
-const el = (t, s, p) => { const e = document.createElement(t); if (s) e.textContent = s; p?.append(e); return e; };
-for (const [path, g] of Object.entries(games)) {
-  const a = el('a', '', document.getElementById('games'));
-  a.href = path.replace('game.json', 'index.html'); a.style.setProperty('--c', g.color ?? '#ff5d8f');
-  el('h2', g.title, a); el('p', g.description, a); el('small', g.kind, a);
-}
-</script>
-</body>
+<body><script type="module" src="./src/game/main.ts"></script></body>
 </html>

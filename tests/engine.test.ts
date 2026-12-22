@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PhysicsWorld } from '../src/core/physics';
-import { Tweens } from '../src/core/tween';
-import { angleDelta, Rng } from '../src/core/math';
-import { StoryRunner, evaluate, parseScript } from '../src/novel/script';
-import { ComboRunner, type Move } from '../src/gameplay/combat';
+import { PhysicsWorld } from '../src/engine/core/physics';
+import { Tweens } from '../src/engine/core/tween';
+import { angleDelta, Rng } from '../src/engine/core/math';
 
 const run = (w: PhysicsWorld, s: number) => { for (let i = 0; i < s * 60; i++) w.step(1 / 60); };
 
@@ -47,31 +45,4 @@ describe('tweens and maths', () => {
   });
   it('repeats timers', () => { const t = new Tweens(), f = vi.fn(); t.every(0.1, f); for (let i = 0; i < 10; i++) t.update(0.1001); expect(f).toHaveBeenCalledTimes(10); });
   it('turns the short way and repeats seeded numbers', () => { expect(angleDelta(3, -3)).toBeCloseTo(Math.PI * 2 - 6); expect(new Rng(4).next()).toBe(new Rng(4).next()); });
-});
-
-describe('combos', () => {
-  const m = (motion: string): Move => ({ motion, time: 0.4, hit: [0.1, 0.2], cancel: 0.25, damage: 1, reach: 1 });
-  it('chains after the cancel point and resets when idle', () => {
-    const c = new ComboRunner([m('a'), m('b')]); expect(c.tryNext()?.motion).toBe('a'); expect(c.tryNext()).toBeNull();
-    c.update(0.15); expect(c.active).toBe(true); c.update(0.15); expect(c.tryNext()?.motion).toBe('b'); c.update(0.5); c.update(0.5); expect(c.tryNext()?.motion).toBe('a');
-  });
-});
-
-describe('stories', () => {
-  it('evaluates conditions', () => {
-    const v = { a: 3, name: 'Ren', ok: true };
-    for (const [s, r] of [['a >= 3 and ok', true], ['not ok or a == 2', false], ['(a + 1) * 2', 8], ['name == "Ren"', true], ['missing', 0], ['-a + 5', 2], ['10 - 2 - 3', 5]] as const) expect(evaluate(s, v)).toBe(r);
-    expect(() => evaluate('a >', v)).toThrow(); expect(() => evaluate('a b', v)).toThrow();
-  });
-  it('explains mistakes with a line number', () => {
-    expect(() => parseScript('> hi\njump nowhere')).toThrow('line 2: there is no label "nowhere"'); expect(() => parseScript('danse')).toThrow('line 1: unknown command');
-    expect(() => parseScript('choice\n> no options')).toThrow('no options'); expect(() => parseScript('label a\nlabel a')).toThrow('used twice');
-  });
-  it('fills in variables, hides locked choices and restores snapshots', () => {
-    const s = parseScript('label start\nset n = 2\nset n += 3\nshow a happy left\na: I have {n}.\nchoice\n  Yes -> y\n  Secret -> y if n > 9\nlabel y\na (sad): Bye.\nend');
-    const r = new StoryRunner(s); expect(r.next()).toEqual({ type: 'say', who: 'a', text: 'I have 5.' }); const snap = r.snapshot();
-    expect(r.next()).toEqual({ type: 'choice', options: [{ text: 'Yes', to: 'y' }] }); r.jump('y'); r.next(); expect(r.stage.actors.a.mood).toBe('sad'); expect(r.next().type).toBe('end');
-    const q = new StoryRunner(s); q.restore(snap); expect(q.next()).toEqual({ type: 'say', who: 'a', text: 'I have 5.' }); expect(q.vars.n).toBe(5); expect(q.stage.actors.a.mood).toBe('happy');
-  });
-  it('stops endless loops', () => { expect(() => new StoryRunner(parseScript('label a\njump a')).next()).toThrow('circles'); });
 });

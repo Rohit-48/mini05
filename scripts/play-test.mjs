@@ -1,10 +1,10 @@
-// Plays the sample games in a real browser: npm run test:browser [-- orchard vrm templates]
+// Plays the game in a real browser: npm run test:browser
 // Uses CHROME_PATH if set, otherwise Playwright's own Chromium (npx playwright install chromium).
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { runs } from './smoke-runs.mjs';
+import { runs } from './play-test-runs.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), shots = `${root}shots`; mkdirSync(shots, { recursive: true });
 const server = await createServer({ root, logLevel: 'error', server: { port: 0, hmr: false } }); await server.listen();
